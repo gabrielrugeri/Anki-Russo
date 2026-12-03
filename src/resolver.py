@@ -19,6 +19,9 @@ from .openrussian_source import OpenRussianIndex, stress_mark
 
 MULTIWORD_MISSING = "expressão não encontrada"
 
+# erros conhecidos de aspecto no CSV do OpenRussian
+_ASPECT_OVERRIDES = {"прозвучать": "perf"}
+
 
 @dataclass
 class WordRecord:
@@ -165,6 +168,7 @@ class Resolver:
                     record.case_government = kaikki_entry.case_government
                     record.sources["case_government"] = "kaikki"
 
+        record.aspect = _ASPECT_OVERRIDES.get(record.lemma, record.aspect)
         record.missing_essential = self._missing_essential_fields(record)
         return record
 

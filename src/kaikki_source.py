@@ -39,6 +39,11 @@ DUMP_PATH = CACHE_DIR / "kaikki-russian.jsonl"
 INDEX_PATH = CACHE_DIR / "kaikki-russian-index.sqlite"
 
 _POS_MAP = {"verb": "VERB", "noun": "NOUN", "adj": "ADJ"}
+# advérbios, partículas, expressões etc. também precisam do fallback (ex.: наконец-то)
+_POS_MAP.update(dict.fromkeys(
+    ("adv", "particle", "intj", "conj", "prep", "pron", "num", "det", "phrase", "prep_phrase", "adv_phrase"),
+    "OTHER",
+))
 
 # Heurística best-effort para regência de caso: procura marcadores de caso russo
 # (abreviações em russo ou termos em inglês) no texto das definições/tags do kaikki.
@@ -259,7 +264,7 @@ def build_index(force: bool = False) -> bool:
     finally:
         conn.close()
 
-    tmp_index.rename(INDEX_PATH)
+    tmp_index.replace(INDEX_PATH)
     logger.info("Índice do kaikki construído com %d entradas.", count)
     return True
 
