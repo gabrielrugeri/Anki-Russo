@@ -19,6 +19,9 @@ from .openrussian_source import OpenRussianIndex, stress_mark
 
 MULTIWORD_MISSING = "expressão não encontrada"
 
+# marcadas como "só plural" no OpenRussian, mas têm singular (родитель, лыжа)
+_NOT_PLURAL_ONLY = {"родители", "лыжи"}
+
 # erros conhecidos de aspecto no CSV do OpenRussian
 _ASPECT_OVERRIDES = {"прозвучать": "perf"}
 
@@ -169,6 +172,8 @@ class Resolver:
                     record.sources["case_government"] = "kaikki"
 
         record.aspect = _ASPECT_OVERRIDES.get(record.lemma, record.aspect)
+        if record.lemma in _NOT_PLURAL_ONLY:
+            record.plural_only = False
         record.missing_essential = self._missing_essential_fields(record)
         return record
 

@@ -29,6 +29,7 @@ _ASPECT_LABEL = {"perf": "perfectivo", "impf": "imperfectivo"}
 _ASPECT_COLOR = {"perf": "#2e7d32", "impf": "#1565c0"}  # perfectivo=verde, imperfectivo=azul
 _GENDER_LETTER = {"masc": "М", "femn": "Ж", "neut": "С"}
 _GENDER_COLOR = {"masc": "#1565c0", "femn": "#c62828", "neut": "#6a1b9a"}  # azul/vermelho/roxo
+_PLURAL_ONLY_COLOR = "#00838f"  # azul-petróleo: plural exclusivo ("Мн"), no lugar de М/Ж/С
 _MOVEMENT_COLOR = "#e65100"  # laranja escuro — dimensão à parte de aspecto/gênero, cor própria
 
 _COMBINING_ACCENTS = "́̀"  # combining acute/grave: marca de tônica usada nos exemplos do kaikki
@@ -100,6 +101,9 @@ def _bold_word_in_example(example: str, lemma: str) -> str:
 
 
 def _grammar_line(record: WordRecord) -> str:
+    if record.plural_only:
+        # substitui o gênero: pluralia tantum não têm gênero gramatical visível
+        return f'<b style="color:{_PLURAL_ONLY_COLOR}">Мн</b>'
     if record.pos == "VERB" and record.aspect == "both":
         line = (
             f'<b style="color:{_ASPECT_COLOR["impf"]}">imperfectivo</b>/'
@@ -166,8 +170,6 @@ def note_fields(record: WordRecord) -> tuple[str, str]:
         back_lines.append(f"forma curta: {record.short_form}")
     if record.indeclinable:
         back_lines.append("não declina")
-    if record.plural_only:
-        back_lines.append("só plural")
     if record.example_ru and record.example_translation:
         back_lines.append(record.example_translation.replace("\n", "<br>"))
 
